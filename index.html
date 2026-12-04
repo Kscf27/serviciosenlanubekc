@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Propuesta de Acción: Servicios en la Nube y Transformación Digital en IMEXHS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy-dark: #07172E;
+      --navy: #0B2545;
+      --blue-corp: #134E8E;
+      --blue-bright: #1D6FD8;
+      --cyan: #00B4D8;
+      --cyan-text: #006E8A;
+      --cyan-light: #E0F7FA;
+      --cyan-soft: #CAF0F8;
+      --bg-light: #F4F8FC;
+      --white: #FFFFFF;
+      --border: #D6E2F0;
+      --text-dark: #0F223D;
+      --text-body: #334155;
+      --text-muted: #475569;
+      --teal: #0F766E;
+      --teal-bg: #E6F7F5;
+      --coral: #B91C1C;
+      --coral-bg: #FEF2F2;
+      --amber: #B45309;
+      --amber-bg: #FFFBEB;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+      --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.14);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #040D1B;
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Top control bar */
+    .topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 50px;
+      background: rgba(7, 23, 46, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(0, 180, 216, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      z-index: 100;
+      color: #E2E8F0;
+      font-size: 13px;
+    }
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .topbar-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--cyan);
+    }
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ctrl-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #E2E8F0;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .ctrl-btn:hover {
+      background: rgba(0, 180, 216, 0.22);
+      border-color: var(--cyan);
+      color: #FFFFFF;
+    }
+    .ctrl-btn.primary {
+      background: var(--cyan);
+      color: var(--navy-dark);
+      border-color: var(--cyan);
+    }
+    .ctrl-btn.primary:hover {
+      background: #22D3EE;
+    }
+    .slide-counter {
+      font-weight: 700;
+      color: var(--cyan-soft);
+      min-width: 58px;
+      text-align: center;
+    }
+
+    /* Progress bar */
+    .progress-track {
+      position: fixed;
+      top: 50px; left: 0; right: 0;
+      height: 3px;
+      background: rgba(255,255,255,0.08);
+      z-index: 101;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue-bright), var(--cyan));
+      transition: width 0.3s ease;
+      width: 12.5%;
+    }
+
+    /* Stage */
+    .stage-wrapper {
+      width: 100vw;
+      height: calc(100vh - 50px);
+      margin-top: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .deck {
+      position: relative;
+      width: min(1280px, calc((100vh - 96px) * 16 / 9), 96vw);
+      aspect-ratio: 16 / 9;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      border-radius: 16px;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      background: var(--bg-light);
+      overflow: hidden;
+      animation: fadeSlide 0.28s ease-out;
+    }
+    .slide.active { display: flex; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Standard slide chrome */
+    .slide-top-accent {
+      height: 6px;
+      width: 100%;
+      background: linear-gradient(90deg, var(--blue-corp), var(--cyan));
+      flex-shrink: 0;
+    }
+    .slide-header {
+      padding: 20px 44px 12px;
+      flex-shrink: 0;
+    }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cyan-text);
+      margin-bottom: 4px;
+    }
+    .slide-title {
+      font-size: 27px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.15;
+    }
+    .slide-subtitle {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .header-divider {
+      height: 2px;
+      background: var(--border);
+      margin-top: 12px;
+      position: relative;
+    }
+    .header-divider::after {
+      content: "";
+      position: absolute;
+      left: 0; top: 0;
+      width: 120px; height: 2px;
+      background: var(--cyan);
+    }
+
+    .slide-body {
+      flex: 1;
+      padding: 12px 44px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .slide-footer {
+      height: 36px;
+      padding: 0 44px;
+      background: var(--white);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .slide-footer strong { color: var(--blue-corp); }
+
+    /* Shared UI primitives */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .badge-cyan { background: var(--cyan-light); color: var(--blue-corp); }
+    .badge-teal { background: var(--teal-bg); color: var(--teal); }
+    .badge-coral { background: var(--coral-bg); color: var(--coral); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); }
+    .badge-navy { background: var(--navy); color: var(--cyan-soft); }
+
+    /* ================= SLIDE 1: COVER ================= */
+    .slide-cover {
+      background: radial-gradient(circle at 80% 35%, #123D73 0%, #0B2545 45%, #07172E 100%);
+      color: var(--white);
+      flex-direction: row;
+      position: relative;
+    }
+    .cover-left-bar {
+      width: 10px;
+      background: linear-gradient(180deg, var(--cyan), var(--blue-bright));
+      flex-shrink: 0;
+    }
+    .cover-main {
+      flex: 1.55;
+      padding: 46px 46px 40px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 2;
+    }
+    .cover-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(19, 78, 142, 0.72);
+      border: 1px solid rgba(0, 180, 216, 0.45);
+      color: var(--white);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      width: fit-content;
+    }
+    .cover-title {
+      font-size: 40px;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-top: 22px;
+      letter-spacing: -0.02em;
+    }
+    .cover-accent {
+      width: 110px;
+      height: 5px;
+      border-radius: 3px;
+      background: var(--cyan);
+      margin: 20px 0 16px;
+    }
+    .cover-subtitle {
+      font-size: 18px;
+      color: var(--cyan-soft);
+      line-height: 1.4;
+      font-weight: 500;
+    }
+    .cover-author-box {
+      background: rgba(11, 37, 69, 0.85);
+      border: 1px solid rgba(29, 111, 216, 0.45);
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin-top: 24px;
+    }
+    .cover-author-box .lbl {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--cyan);
+    }
+    .cover-author-box .name {
+      font-size: 20px;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+    .cover-author-box .inst {
+      font-size: 12.5px;
+      color: var(--cyan-soft);
+      margin-top: 4px;
+      line-height: 1.45;
+    }
+
+    .cover-right {
+      flex: 0.95;
+      background: rgba(7, 23, 46, 0.55);
+      border-left: 1px solid rgba(0, 180, 216, 0.22);
+      padding: 44px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+    .cover-right::before {
+      content: "";
+      position: absolute;
+      width: 340px; height: 340px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 180, 216, 0.16);
+      top: -60px; right: -80px;
+      pointer-events: none;
+    }
+    .cover-right .cover-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--cyan);
+      text-transform: uppercase;
+    }
+    .cover-right h2 {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+    .cover-stat {
+      background: rgba(7, 23, 46, 0.85);
+      border: 1px solid rgba(0, 180, 216, 0.42);
+      border-radius: 12px;
+      padding: 13px 16px;
+    }
+    .cover-stat .val {
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--cyan);
+      line-height: 1.1;
+    }
+    .cover-stat .desc {
+      font-size: 12px;
+      color: var(--cyan-soft);
+      margin-top: 3px;
+    }
+
+    /* ================= SLIDE 2: CLOUD MODELS ================= */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      flex: 1;
+      min-height: 0;
+    }
+    .model-card {
+      display: flex;
+      flex-direction: column;
+    }
+    .model-hdr {
+      padding: 16px 18px;
+      color: var(--white);
+      border-bottom: 4px solid var(--cyan);
+    }
+    .model-hdr.saas { background: var(--blue-corp); border-bottom-color: var(--cyan); }
+    .model-hdr.paas { background: var(--navy); border-bottom-color: var(--blue-bright); }
+    .model-hdr.iaas { background: #0E3B5C; border-bottom-color: var(--teal); }
+    .model-hdr-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .model-tag {
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--white);
+    }
+    .model-hdr.saas .model-tag { background: var(--cyan); color: var(--navy-dark); }
+    .model-hdr.paas .model-tag { background: var(--blue-bright); }
+    .model-hdr.iaas .model-tag { background: var(--teal); }
+    .model-hdr-sub { font-size: 11.5px; color: var(--cyan-soft); font-weight: 600; }
+    .model-hdr h3 { font-size: 15px; font-weight: 700; line-height: 1.25; }
+
+    .model-body {
+      padding: 16px 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--text-body);
+      line-height: 1.38;
+    }
+    .bullet-list li {
+      padding-left: 16px;
+      position: relative;
+    }
+    .bullet-list li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      color: var(--cyan);
+      font-weight: 800;
+    }
+    .bullet-list strong { color: var(--text-dark); }
+    .model-foot {
+      margin-top: 12px;
+      background: var(--bg-light);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 11px;
+      font-style: italic;
+      color: var(--blue-corp);
+      text-align: center;
+      font-weight: 600;
+    }
+    .banner-navy {
+      background: var(--navy);
+      color: var(--white);
+      border-radius: 10px;
+      padding: 11px 20px;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .banner-navy span { color: var(--cyan); margin: 0 8px; }
+
+    /* ================= SLIDE 3: DOCKER & AUTOMATION ================= */
+    .grid-2-asym {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+      flex: 1;
+      min-height: 0;
+    }
+    .panel-hdr {
+      padding: 12px 18px;
+      color: var(--white);
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+    .panel-hdr.navy { background: var(--navy); }
+    .panel-hdr.blue { background: var(--blue-corp); }
+    .panel-body {
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .cmp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.8px;
+    }
+    .cmp-table th {
+      background: var(--cyan-light);
+      color: var(--navy);
+      text-align: left;
+      padding: 8px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    .cmp-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      line-height: 1.3;
+    }
+    .cmp-table tr:nth-child(even) td { background: var(--bg-light); }
+    .cmp-table td:first-child { font-weight: 700; color: var(--navy); width: 24%; }
+    .cmp-table td:nth-child(2) { color: var(--blue-corp); font-weight: 600; width: 39%; }
+    .cmp-table td:nth-child(3) { color: var(--text-muted); width: 37%; }
+    .callout-teal {
+      margin-top: auto;
+      background: var(--teal-bg);
+      color: var(--teal);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .auto-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--bg-light);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .step-circle {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: var(--cyan);
+      color: var(--navy-dark);
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .auto-step h4 { font-size: 12.5px; color: var(--navy); margin-bottom: 2px; }
+    .auto-step p { font-size: 11px; color: var(--text-body); line-height: 1.32; }
+
+    /* ================= SLIDE 4: ITIL & EDGE ================= */
+    .itil-box {
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .itil-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .itil-top h3 { font-size: 14.5px; font-weight: 800; color: var(--navy); }
+    .itil-flow {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+    .itil-node {
+      background: var(--bg-light);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+    }
+    .itil-node.highlight { border: 2px solid var(--cyan); }
+    .itil-node-hdr {
+      background: var(--blue-corp);
+      color: var(--white);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 7px 6px;
+    }
+    .itil-node.highlight .itil-node-hdr { background: var(--cyan); color: var(--navy-dark); }
+    .itil-node p {
+      padding: 10px 9px;
+      font-size: 11.2px;
+      color: var(--text-body);
+      line-height: 1.35;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      flex: 1;
+      min-height: 0;
+    }
+    .edge-card { border: 1.5px solid var(--cyan); }
+
+    /* ================= SLIDE 5: DIAGNOSTIC ================= */
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 16px;
+      flex: 1;
+      min-height: 0;
+    }
+    .diag-card {
+      display: flex;
+      flex-direction: column;
+      padding: 18px 20px;
+      border: 1.5px solid rgba(185, 28, 28, 0.30);
+    }
+    .diag-card.amber { border-color: rgba(180, 83, 9, 0.34); }
+    .diag-card.blue { border-color: rgba(19, 78, 142, 0.34); }
+    .diag-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .diag-num {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: var(--cyan);
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .diag-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.2;
+      flex: 1;
+    }
+    .diag-desc {
+      margin-top: 12px;
+      font-size: 12.8px;
+      color: var(--text-body);
+      line-height: 1.48;
+    }
+
+    /* ================= SLIDE 6: ACTION PLAN ================= */
+    .plan-section {
+      padding: 13px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .plan-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .plan-hdr h3 { font-size: 14px; font-weight: 800; color: var(--navy); }
+    .tiers-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .tier-card {
+      border-radius: 10px;
+      border: 1.5px solid var(--cyan);
+      background: var(--bg-light);
+      overflow: hidden;
+    }
+    .tier-card.cool { border-color: var(--blue-bright); }
+    .tier-card.arch { border-color: var(--teal); }
+    .tier-hdr {
+      padding: 7px 12px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--white);
+      background: var(--blue-corp);
+    }
+    .tier-card.cool .tier-hdr { background: var(--navy); }
+    .tier-card.arch .tier-hdr { background: #0E3B5C; }
+    .tier-body { padding: 10px 12px; }
+    .tier-vol { font-size: 13.5px; font-weight: 800; color: var(--cyan-text); margin-bottom: 4px; }
+    .tier-card.cool .tier-vol { color: var(--blue-corp); }
+    .tier-card.arch .tier-vol { color: var(--teal); }
+    .tier-body p { font-size: 11px; color: var(--text-body); line-height: 1.35; }
+
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      flex: 1;
+    }
+    .phase-card {
+      background: var(--bg-light);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .phase-card.p2 { border-color: rgba(0, 180, 216, 0.55); }
+    .phase-card.p3 { border-color: rgba(29, 111, 216, 0.45); }
+    .phase-card.p4 { border-color: rgba(15, 118, 110, 0.45); }
+    .phase-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .phase-tag {
+      background: var(--blue-corp);
+      color: var(--white);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .phase-card.p2 .phase-tag { background: var(--cyan); color: var(--navy-dark); }
+    .phase-card.p3 .phase-tag { background: var(--blue-bright); }
+    .phase-card.p4 .phase-tag { background: var(--teal); }
+    .phase-time { color: var(--text-muted); }
+    .phase-card h4 { font-size: 13px; color: var(--navy); font-weight: 800; }
+    .phase-card p { font-size: 11px; color: var(--text-body); line-height: 1.35; }
+
+    /* ================= SLIDE 7: FINANCIALS & ROI ================= */
+    .fin-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .fin-kpi {
+      padding: 13px 15px;
+      border: 1.5px solid var(--border);
+    }
+    .fin-kpi.c2 { border-color: rgba(0, 180, 216, 0.55); }
+    .fin-kpi.c3 { border-color: rgba(15, 118, 110, 0.45); }
+    .fin-kpi.c4 { border-color: rgba(11, 37, 69, 0.45); }
+    .fin-kpi .val { font-size: 24px; font-weight: 800; color: var(--blue-corp); }
+    .fin-kpi.c2 .val { color: var(--cyan-text); }
+    .fin-kpi.c3 .val { color: var(--teal); }
+    .fin-kpi.c4 .val { color: var(--navy); }
+    .fin-kpi .lbl { font-size: 12px; font-weight: 800; color: var(--navy); margin-top: 2px; }
+    .fin-kpi .sub { font-size: 11px; color: var(--text-muted); margin-top: 3px; line-height: 1.25; }
+
+    .fin-bottom {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 16px;
+      flex: 1;
+      min-height: 0;
+    }
+    .chart-card {
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .chart-card h3 { font-size: 14px; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+    .opex-row { margin-bottom: 11px; }
+    .opex-row-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .bar-track {
+      height: 10px;
+      background: var(--bg-light);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+    .roi-formula {
+      background: var(--navy);
+      color: var(--cyan-soft);
+      border-radius: 10px;
+      padding: 11px 14px;
+      text-align: center;
+      font-size: 11.8px;
+      font-weight: 700;
+      line-height: 1.4;
+      margin-top: auto;
+    }
+    .roi-formula strong { color: var(--cyan); }
+
+    /* ================= SLIDE 8: KPIs ================= */
+    .kpi-card {
+      padding: 16px 18px;
+      border: 1.5px solid rgba(0, 180, 216, 0.55);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .kpi-card.k2 { border-color: rgba(29, 111, 216, 0.45); }
+    .kpi-card.k3 { border-color: rgba(15, 118, 110, 0.45); }
+    .kpi-card.k4 { border-color: rgba(19, 78, 142, 0.45); }
+    .kpi-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .kpi-pill {
+      background: var(--navy);
+      color: var(--cyan);
+      font-size: 20px;
+      font-weight: 800;
+      padding: 12px 16px;
+      border-radius: 10px;
+      min-width: 158px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .kpi-meta { flex: 1; }
+    .kpi-meta h3 { font-size: 14.5px; font-weight: 800; color: var(--navy); margin-top: 5px; line-height: 1.2; }
+    .kpi-desc { font-size: 12px; color: var(--text-body); line-height: 1.38; margin: 8px 0; }
+    .kpi-formula {
+      background: var(--bg-light);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-style: italic;
+      color: var(--blue-corp);
+      font-weight: 600;
+    }
+
+    /* Dots bar */
+    .dots-bar {
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      background: rgba(7, 23, 46, 0.85);
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 180, 216, 0.25);
+      z-index: 90;
+    }
+    .dot {
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.28);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .dot.active {
+      width: 26px;
+      border-radius: 999px;
+      background: var(--cyan);
+    }
+
+    /* Overview Grid Mode */
+    body.overview-mode {
+      overflow-y: auto;
+      display: block;
+      padding-top: 64px;
+      padding-bottom: 40px;
+    }
+    body.overview-mode .stage-wrapper {
+      height: auto;
+      margin-top: 0;
+      padding: 16px 32px;
+    }
+    body.overview-mode .deck {
+      width: 100%;
+      max-width: 1360px;
+      aspect-ratio: auto;
+      background: transparent;
+      box-shadow: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 24px;
+      overflow: visible;
+    }
+    body.overview-mode .slide {
+      position: relative;
+      display: flex !important;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      box-shadow: var(--shadow-md);
+      cursor: pointer;
+      transition: transform 0.2s, outline 0.2s;
+    }
+    body.overview-mode .slide:hover {
+      transform: translateY(-4px);
+      outline: 3px solid var(--cyan);
+    }
+    body.overview-mode .dots-bar { display: none; }
+
+    /* Print / PDF support */
+    @media print {
+      body { background: white; overflow: visible; display: block; }
+      .topbar, .progress-track, .dots-bar { display: none !important; }
+      .stage-wrapper { height: auto; margin: 0; padding: 0; display: block; }
+      .deck { width: 100%; aspect-ratio: auto; box-shadow: none; border-radius: 0; overflow: visible; }
+      .slide {
+        position: relative !important;
+        display: flex !important;
+        width: 100%;
+        height: 100vh;
+        page-break-after: always;
+        break-after: page;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      @page { size: landscape; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span class="topbar-dot"></span>
+      <span>IMEXHS · AQUILA — Propuesta de Acción Cloud (Fase 5)</span>
+    </div>
+    <div class="topbar-controls">
+      <button class="ctrl-btn" id="btnPrev" title="Diapositiva anterior (←)">← Anterior</button>
+      <span class="slide-counter" id="slideCounter">1 / 8</span>
+      <button class="ctrl-btn primary" id="btnNext" title="Siguiente diapositiva (→)">Siguiente →</button>
+      <button class="ctrl-btn" id="btnOverview" title="Vista general (G)">Vista General</button>
+      <button class="ctrl-btn" id="btnPrint" title="Imprimir o guardar como PDF">PDF / Imprimir</button>
+      <button class="ctrl-btn" id="btnFull" title="Pantalla completa (F)">Pantalla Completa</button>
+    </div>
+  </header>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+  <main class="stage-wrapper">
+    <div class="deck" id="deck">
+
+      <!-- ==================== SLIDE 1: PORTADA ==================== -->
+      <section class="slide slide-cover active" data-slide="1">
+        <div class="cover-left-bar"></div>
+        <div class="cover-main">
+          <div>
+            <div class="cover-pill">PROPUESTA DE ACCIÓN · SERVICIOS EN LA NUBE · FASE 5</div>
+            <h1 class="cover-title">Propuesta de Acción:<br>Soluciones e Innovación de<br>Servicios en la Nube</h1>
+            <div class="cover-accent"></div>
+            <p class="cover-subtitle">Caso de Estudio: <strong>IMEXHS — Plataforma Médica AQUILA</strong><br>Transformación Digital en Imágenes Diagnósticas (PACS/RIS)</p>
+          </div>
+          <div class="cover-author-box">
+            <div class="lbl">AUTOR</div>
+            <div class="name">Kevin Santiago Cucuma Fraile</div>
+            <div class="inst">Universidad Nacional Abierta y a Distancia (UNAD)<br>ECBTI · Ingeniería de Sistemas · Servicios en la Nube (202016910_85) · 2026</div>
+          </div>
+        </div>
+        <aside class="cover-right">
+          <h2>Enfoque Estratégico:<br>Arquitectura Cloud &amp; Salud Digital</h2>
+          <div class="cover-stat">
+            <div class="val">99.99%</div>
+            <div class="desc">Disponibilidad clínica continua 24/7</div>
+          </div>
+          <div class="cover-stat">
+            <div class="val">100 TB</div>
+            <div class="desc">Repositorio DICOM por niveles en Microsoft Azure</div>
+          </div>
+          <div class="cover-stat">
+            <div class="val">21 Meses</div>
+            <div class="desc">Retorno de Inversión estimado (ROI · 1.75 años)</div>
+          </div>
+          <div class="cover-stat">
+            <div class="val">&gt; 40%</div>
+            <div class="desc">Reducción en costo unitario de almacenamiento</div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- ==================== SLIDE 2: FASES 1 Y 2 ==================== -->
+      <section class="slide" data-slide="2">
+        <div class="slide-top-accent"></div>
+        <div class="slide-header">
+          <div class="eyebrow">Fases 1 y 2 · Fundamentos y Modelos de Servicio</div>
+          <h2 class="slide-title">Fundamentos y Tipos de Servicios en la Nube en IMEXHS</h2>
+          <p class="slide-subtitle">Integración de modelos SaaS, PaaS e IaaS en la plataforma médica AQUILA para telerradiología escalable.</p>
+          <div class="header-divider"></div>
+        </div>
+        <div class="slide-body">
+          <div class="grid-3">
+            <article class="card model-card">
+              <div class="model-hdr saas">
+                <div class="model-hdr-top"><span class="model-tag">SaaS</span><span class="model-hdr-sub">Software como Servicio</span></div>
+                <h3>Visor Web Médico AQUILA PACS/RIS</h3>
+              </div>
+              <div class="model-body">
+                <ul class="bullet-list">
+                  <li><strong>Acceso web HTML5:</strong> Diagnóstico remoto para radiólogos sin instalaciones locales complejas.</li>
+                  <li><strong>Telerradiología multi-sede:</strong> Colaboración clínica en tiempo real desde cualquier ubicación.</li>
+                  <li><strong>Actualizaciones continuas:</strong> Despliegue transparente de mejoras e IA diagnóstica.</li>
+                  <li><strong>Modelo elástico:</strong> Suscripción ajustable al volumen de estudios y clínicas conectadas.</li>
+                </ul>
+                <div class="model-foot">Capa orientada al usuario clínico (radiólogos y médicos)</div>
+              </div>
+            </article>
+
+            <article class="card model-card">
+              <div class="model-hdr paas">
+                <div class="model-hdr-top"><span class="model-tag">PaaS</span><span class="model-hdr-sub">Plataforma como Servicio</span></div>
+                <h3>Bases de Datos Gestionadas y APIs HL7/FHIR</h3>
+              </div>
+              <div class="model-body">
+                <ul class="bullet-list">
+                  <li><strong>Azure SQL Database:</strong> Gestión relacional de pacientes, agendas e historias clínicas.</li>
+                  <li><strong>Interoperabilidad clínica:</strong> APIs estandarizadas bajo protocolos HL7 y FHIR.</li>
+                  <li><strong>Alta disponibilidad:</strong> Respaldos automáticos y redundancia geográfica integrada.</li>
+                  <li><strong>Agilidad de ingeniería:</strong> Enfoque en software médico sin administrar sistemas base.</li>
+                </ul>
+                <div class="model-foot">Capa de integración clínica, datos y microservicios</div>
+              </div>
+            </article>
+
+            <article class="card model-card">
+              <div class="model-hdr iaas">
+                <div class="model-hdr-top"><span class="model-tag">IaaS</span><span class="model-hdr-sub">Infraestructura como Servicio</span></div>
+                <h3>Blob Storage Masivo y Redes Seguras</h3>
+              </div>
+              <div class="model-body">
+                <ul class="bullet-list">
+                  <li><strong>Azure Blob Storage:</strong> Custodia masiva y elástica de 100+ TB de imágenes DICOM.</li>
+                  <li><strong>Conectividad privada:</strong> Azure VPN Gateway y ExpressRoute dedicados a sedes.</li>
+                  <li><strong>Seguridad clínica:</strong> Cifrado TLS 1.3 en tránsito y AES-256 en reposo.</li>
+                  <li><strong>Escalado bajo demanda:</strong> Cómputo y red adaptables al crecimiento hospitalario.</li>
+                </ul>
+                <div class="model-foot">Capa base de cómputo, almacenamiento y conectividad</div>
+              </div>
+            </article>
+          </div>
+          <div class="banner-navy">
+            SINERGIA CLOUD IMEXHS: IaaS (Blob Storage DICOM + Red Segura) <span>▶</span> PaaS (Azure SQL + APIs HL7/FHIR) <span>▶</span> SaaS (Visor Web AQUILA)
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>IMEXHS · Plataforma Médica AQUILA | Propuesta de Acción en Servicios en la Nube | UNAD</span>
+          <strong>2 / 8</strong>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 3: FASE 3 ==================== -->
+      <section class="slide" data-slide="3">
+        <div class="slide-top-accent"></div>
+        <div class="slide-header">
+          <div class="eyebrow">Fase 3 · Virtualización Ligera y Automatización</div>
+          <h2 class="slide-title">Eficiencia Operativa: Contenedores Docker y Automatización</h2>
+          <p class="slide-subtitle">Ventajas de la contenerización frente a máquinas virtuales tradicionales y flujos automatizados de operación.</p>
+          <div class="header-divider"></div>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2-asym">
+            <div class="card" style="display:flex;flex-direction:column;">
+              <h3 class="panel-hdr navy">Contenedores Docker vs. Máquinas Virtuales (VM)</h3>
+              <div class="panel-body">
+                <table class="cmp-table">
+                  <thead>
+                    <tr>
+                      <th>CRITERIO</th>
+                      <th>DOCKER (CONTENEDORES)</th>
+                      <th>VM TRADICIONAL</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Arquitectura</td><td>Kernel compartido; procesos aislados.</td><td>SO huésped completo por VM.</td></tr>
+                    <tr><td>Arranque</td><td>Segundos (escalado instantáneo).</td><td>Minutos (inicio de SO completo).</td></tr>
+                    <tr><td>Recursos</td><td>Consumo mínimo (MB de memoria).</td><td>Alto consumo (GB RAM y disco).</td></tr>
+                    <tr><td>Portabilidad</td><td>Idéntico en local, piloto y Azure.</td><td>Dependiente del hipervisor.</td></tr>
+                    <tr><td>Uso IMEXHS</td><td>Microservicios DICOM y visor web.</td><td>Servidores monolíticos rígidos.</td></tr>
+                  </tbody>
+                </table>
+                <div class="callout-teal">Impacto: mayor densidad de cómputo y autoescalado automático en picos de demanda clínica.</div>
+              </div>
+            </div>
+
+            <div class="card" style="display:flex;flex-direction:column;">
+              <h3 class="panel-hdr blue">Flujos de Automatización Organizacional</h3>
+              <div class="panel-body">
+                <div class="auto-step">
+                  <div class="step-circle">01</div>
+                  <div>
+                    <h4>Ingesta y Enrutamiento DICOM</h4>
+                    <p>Recepción automática desde modalidades médicas hacia nodos perimétricos y nube sin tareas manuales.</p>
+                  </div>
+                </div>
+                <div class="auto-step">
+                  <div class="step-circle">02</div>
+                  <div>
+                    <h4>Políticas de Ciclo de Vida (Tiering)</h4>
+                    <p>Transición programada de estudios entre capas Hot, Cool y Archive según antigüedad legal.</p>
+                  </div>
+                </div>
+                <div class="auto-step">
+                  <div class="step-circle">03</div>
+                  <div>
+                    <h4>Despliegue Continuo y Autoescalado</h4>
+                    <p>Orquestación de contenedores que amplía capacidad en horas pico y optimiza costos en baja demanda.</p>
+                  </div>
+                </div>
+                <div class="auto-step">
+                  <div class="step-circle">04</div>
+                  <div>
+                    <h4>Monitoreo y Respuesta Proactiva</h4>
+                    <p>Alertas automáticas integradas a Jira Service Management para prevenir incidentes críticos.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>IMEXHS · Plataforma Médica AQUILA | Propuesta de Acción en Servicios en la Nube | UNAD</span>
+          <strong>3 / 8</strong>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 4: FASE 4 ==================== -->
+      <section class="slide" data-slide="4">
+        <div class="slide-top-accent"></div>
+        <div class="slide-header">
+          <div class="eyebrow">Fase 4 · Marco ITIL v4 y Edge Computing</div>
+          <h2 class="slide-title">Gestión de Incidentes 24/7 y Tecnologías Emergentes</h2>
+          <p class="slide-subtitle">Operación continua con Jira Service Management y reducción de latencia mediante arquitectura híbrida Cloud + Edge.</p>
+          <div class="header-divider"></div>
+        </div>
+        <div class="slide-body">
+          <div class="card itil-box">
+            <div class="itil-top">
+              <h3>Flujo de Gestión de Incidentes 24/7 — ITIL + Jira Service Management</h3>
+              <span class="badge badge-teal">Meta FCR ≥ 75% · Matriz RACI</span>
+            </div>
+            <div class="itil-flow">
+              <div class="itil-node">
+                <div class="itil-node-hdr">1. Detección 24/7</div>
+                <p>Monitoreo continuo de plataforma y portal de soporte clínico.</p>
+              </div>
+              <div class="itil-node">
+                <div class="itil-node-hdr">2. Registro y SLA</div>
+                <p>Clasificación por impacto y prioridad con tiempos SLA en Jira.</p>
+              </div>
+              <div class="itil-node highlight">
+                <div class="itil-node-hdr">3. Nivel 1 (FCR)</div>
+                <p>Resolución definitiva en primer contacto por mesa de ayuda.</p>
+              </div>
+              <div class="itil-node">
+                <div class="itil-node-hdr">4. Escalamiento</div>
+                <p>Derivación a Ingeniería PACS/Cloud con matriz RACI definida.</p>
+              </div>
+              <div class="itil-node">
+                <div class="itil-node-hdr">5. Cierre y Mejora</div>
+                <p>Validación clínica, análisis causa raíz y base de conocimiento.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card" style="display:flex;flex-direction:column;">
+              <div class="panel-hdr navy">Nube Centralizada (Microsoft Azure)</div>
+              <div class="panel-body">
+                <ul class="bullet-list">
+                  <li><strong>Fortaleza principal:</strong> Almacenamiento masivo histórico (100+ TB), analítica global y redundancia geográfica.</li>
+                  <li><strong>Limitación aislada:</strong> Incremento en tiempos de ida y vuelta cuando los enlaces hospitalarios se congestionan.</li>
+                  <li><strong>Rol en IMEXHS:</strong> Custodia legal a largo plazo (Cool/Archive), bases de datos gestionadas y gobierno central.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="card edge-card" style="display:flex;flex-direction:column;">
+              <div class="panel-hdr blue">Edge Computing (Nodos Perimétricos)</div>
+              <div class="panel-body">
+                <ul class="bullet-list">
+                  <li><strong>Fortaleza principal:</strong> Filtrado inicial, inspección rápida y enrutamiento optimizado en el extremo hospitalario.</li>
+                  <li><strong>Impacto en urgencias:</strong> Latencia ultrabaja para diagnósticos críticos en urgencias y UCI (&lt; 3s Rayos X / &lt; 8s TAC).</li>
+                  <li><strong>Sinergia híbrida:</strong> Optimiza el ancho de banda antes de replicar estudios pesados hacia Azure.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>IMEXHS · Plataforma Médica AQUILA | Propuesta de Acción en Servicios en la Nube | UNAD</span>
+          <strong>4 / 8</strong>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 5: DIAGNÓSTICO ==================== -->
+      <section class="slide" data-slide="5">
+        <div class="slide-top-accent"></div>
+        <div class="slide-header">
+          <div class="eyebrow">Fase 5 · Diagnóstico Operativo y Tecnológico</div>
+          <h2 class="slide-title">Diagnóstico y Problemas Identificados en IMEXHS</h2>
+          <p class="slide-subtitle">Cuatro limitaciones críticas de operar la plataforma AQUILA PACS/RIS sobre infraestructura física local.</p>
+          <div class="header-divider"></div>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2x2">
+            <article class="card diag-card">
+              <div class="diag-top">
+                <div class="diag-num">01</div>
+                <h3 class="diag-title">Saturación de Almacenamiento Local DICOM</h3>
+                <span class="badge badge-coral">Impacto Alto</span>
+              </div>
+              <p class="diag-desc">La acumulación continua de estudios radiológicos pesados (tomografías, resonancias y mamografías) desborda las cabinas físicas locales en las clínicas, forzando compras periódicas de discos y ampliaciones costosas.</p>
+            </article>
+
+            <article class="card diag-card amber">
+              <div class="diag-top">
+                <div class="diag-num">02</div>
+                <h3 class="diag-title">Latencia en Telerradiología Remota</h3>
+                <span class="badge badge-amber">Impacto Clínico</span>
+              </div>
+              <p class="diag-desc">Los radiólogos especialistas remotos sufren demoras en la descarga y renderizado de estudios voluminosos cuando las conexiones hospitalarias se congestionan, retrasando la entrega de diagnósticos oportunos.</p>
+            </article>
+
+            <article class="card diag-card">
+              <div class="diag-top">
+                <div class="diag-num">03</div>
+                <h3 class="diag-title">Vulnerabilidad Operativa de Servidores Locales</h3>
+                <span class="badge badge-coral">Riesgo Continuidad</span>
+              </div>
+              <p class="diag-desc">Mantener servidores físicos en múltiples sedes expone la operación clínica a fallas eléctricas, caídas de enlaces locales y desastres físicos sin redundancia geográfica automatizada.</p>
+            </article>
+
+            <article class="card diag-card blue">
+              <div class="diag-top">
+                <div class="diag-num">04</div>
+                <h3 class="diag-title">Rigidez de Costos de Capital (CAPEX)</h3>
+                <span class="badge badge-cyan">Impacto Financiero</span>
+              </div>
+              <p class="diag-desc">La renovación de hardware cada 3–4 años inmoviliza capital financiero y genera sobrecostos fijos de licenciamiento, energía eléctrica, refrigeración y mantenimiento (~88,000 USD anuales).</p>
+            </article>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>IMEXHS · Plataforma Médica AQUILA | Propuesta de Acción en Servicios en la Nube | UNAD</span>
+          <strong>5 / 8</strong>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 6: PLAN DE ACCIÓN ==================== -->
+      <section class="slide" data-slide="6">
+        <div class="slide-top-accent"></div>
+        <div class="slide-header">
+          <div class="eyebrow">Fase 5 · Plan de Acción Estratégico</div>
+          <h2 class="slide-title">Plan de Acción Propuesto: Dónde y Cuándo</h2>
+          <p class="slide-subtitle">Arquitectura en Microsoft Azure por niveles de almacenamiento (100 TB) y cronograma de migración de 6 meses (24 semanas).</p>
+          <div class="header-divider"></div>
+        </div>
+        <div class="slide-body">
+          <div class="card plan-section">
+            <div class="plan-hdr">
+              <h3>DÓNDE: Arquitectura en Microsoft Azure (East US / Brazil South)</h3>
+              <span class="badge badge-cyan">VPN Gateway · ExpressRoute · AES-256 / TLS 1.3</span>
+            </div>
+            <div class="tiers-grid">
+              <div class="tier-card">
+                <div class="tier-hdr">HOT TIER (FRECUENTE)</div>
+                <div class="tier-body">
+                  <div class="tier-vol">20 TB · 0 a 30 días</div>
+                  <p>Acceso instantáneo para estudios médicos recientes y diagnóstico en tiempo real.</p>
+                </div>
+              </div>
+              <div class="tier-card cool">
+                <div class="tier-hdr">COOL TIER (POCO FRECUENTE)</div>
+                <div class="tier-body">
+                  <div class="tier-vol">30 TB · 31 a 365 días</div>
+                  <p>Estudios del último año con acceso ocasional y costo operativo optimizado.</p>
+                </div>
+              </div>
+              <div class="tier-card arch">
+                <div class="tier-hdr">ARCHIVE TIER (ARCHIVO)</div>
+                <div class="tier-body">
+                  <div class="tier-vol">50 TB · 1 a 10 años</div>
+                  <p>Custodia legal a largo plazo de historias clínicas al menor costo por Terabyte.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card plan-section" style="flex:1;">
+            <div class="plan-hdr">
+              <h3>CUÁNDO: Cronograma de Implementación — 6 Meses (24 Semanas)</h3>
+              <span class="badge badge-navy">Migración Progresiva Sin Interrupción</span>
+            </div>
+            <div class="roadmap-grid">
+              <div class="phase-card">
+                <div class="phase-meta"><span class="phase-tag">FASE 1</span><span class="phase-time">Sem 1–4 (Mes 1)</span></div>
+                <h4>Planeación y Diseño</h4>
+                <p>Auditoría de inventario (100 TB DICOM), dimensionamiento de red, seguridad Zero Trust y gobernanza en Azure.</p>
+              </div>
+              <div class="phase-card p2">
+                <div class="phase-meta"><span class="phase-tag">FASE 2</span><span class="phase-time">Sem 5–12 (M 2–3)</span></div>
+                <h4>Piloto con Pentesting</h4>
+                <p>Conexión VPN de 3 clínicas piloto (10 TB), validación clínica de AQUILA y Pentesting a APIs HL7/DICOM.</p>
+              </div>
+              <div class="phase-card p3">
+                <div class="phase-meta"><span class="phase-tag">FASE 3</span><span class="phase-time">Sem 13–20 (M 4–5)</span></div>
+                <h4>Migración Masiva</h4>
+                <p>Transferencia offline segura con Azure Data Box hacia Cool/Archive, conexión total de sedes y capacitación.</p>
+              </div>
+              <div class="phase-card p4">
+                <div class="phase-meta"><span class="phase-tag">FASE 4</span><span class="phase-time">Sem 21–24 (Mes 6)</span></div>
+                <h4>Producción 24/7</h4>
+                <p>Pentesting de caja negra, corte definitivo (Go-Live), monitoreo 24/7 en Jira y certificación HIPAA / ISO 27001.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>IMEXHS · Plataforma Médica AQUILA | Propuesta de Acción en Servicios en la Nube | UNAD</span>
+          <strong>6 / 8</strong>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 7: ANÁLISIS FINANCIERO Y ROI ==================== -->
+      <section class="slide" data-slide="7">
+        <div class="slide-top-accent"></div>
+        <div class="slide-header">
+          <div class="eyebrow">Fase 5 · Viabilidad Financiera</div>
+          <h2 class="slide-title">Análisis Financiero, Costos y Retorno de Inversión (ROI)</h2>
+          <p class="slide-subtitle">Comparativa CAPEX local (88,000 USD/año) frente a OPEX optimizado en Azure (base 100 TB + 20% crecimiento anual).</p>
+          <div class="header-divider"></div>
+        </div>
+        <div class="slide-body">
+          <div class="fin-kpis">
+            <div class="card fin-kpi">
+              <div class="val">66,000 USD</div>
+              <div class="lbl">Inversión Inicial Año 1</div>
+              <div class="sub">OPEX + 14,000 migración + 1,600 Data Box</div>
+            </div>
+            <div class="card fin-kpi c2">
+              <div class="val">50,400 USD</div>
+              <div class="lbl">Costo Operativo Anual</div>
+              <div class="sub">OPEX recurrente en Azure desde el Año 2</div>
+            </div>
+            <div class="card fin-kpi c3">
+              <div class="val">37,600 USD</div>
+              <div class="lbl">Ahorro Anual Neto</div>
+              <div class="sub">Frente a 88,000 USD de operación local</div>
+            </div>
+            <div class="card fin-kpi c4">
+              <div class="val">21 Meses</div>
+              <div class="lbl">Retorno de Inversión (ROI)</div>
+              <div class="sub">1.75 años · &gt; 42% ahorro sostenido</div>
+            </div>
+          </div>
+
+          <div class="fin-bottom">
+            <div class="card chart-card">
+              <h3>Comparativa de Costos Anuales (USD)</h3>
+              <svg viewBox="0 0 460 225" width="100%" height="215" role="img" aria-label="Comparativa de costos anuales en dólares">
+                <!-- Grid lines -->
+                <line x1="56" y1="30" x2="435" y2="30" stroke="#E2E8F0" stroke-dasharray="4 4"/>
+                <line x1="56" y1="72" x2="435" y2="72" stroke="#E2E8F0" stroke-dasharray="4 4"/>
+                <line x1="56" y1="114" x2="435" y2="114" stroke="#E2E8F0" stroke-dasharray="4 4"/>
+                <line x1="56" y1="156" x2="435" y2="156" stroke="#E2E8F0" stroke-dasharray="4 4"/>
+                <line x1="56" y1="184" x2="435" y2="184" stroke="#CBD5E1" stroke-width="1.5"/>
+
+                <!-- Y labels -->
+                <text x="48" y="34" text-anchor="end" font-size="10" fill="#64748B">$100k</text>
+                <text x="48" y="76" text-anchor="end" font-size="10" fill="#64748B">$75k</text>
+                <text x="48" y="118" text-anchor="end" font-size="10" fill="#64748B">$50k</text>
+                <text x="48" y="160" text-anchor="end" font-size="10" fill="#64748B">$25k</text>
+                <text x="48" y="188" text-anchor="end" font-size="10" fill="#64748B">$0</text>
+
+                <!-- Bar 1: On-Premise 88k (height = 88/100 * 154 = 135.5 -> y = 48.5) -->
+                <rect x="92" y="48.5" width="76" height="135.5" rx="7" fill="#94A3B8"/>
+                <text x="130" y="40" text-anchor="middle" font-size="12" font-weight="800" fill="#0B2545">$88,000</text>
+                <text x="130" y="201" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F223D">On-Premise</text>
+                <text x="130" y="214" text-anchor="middle" font-size="9.5" fill="#64748B">(Infra. Local)</text>
+
+                <!-- Bar 2: Azure Year 1 66k (height = 101.6 -> y = 82.4) -->
+                <rect x="210" y="82.4" width="76" height="101.6" rx="7" fill="#134E8E"/>
+                <text x="248" y="74" text-anchor="middle" font-size="12" font-weight="800" fill="#134E8E">$66,000</text>
+                <text x="248" y="201" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F223D">Azure Año 1</text>
+                <text x="248" y="214" text-anchor="middle" font-size="9.5" fill="#64748B">(Con Migración)</text>
+
+                <!-- Bar 3: Azure Year 2+ 50.4k (height = 77.6 -> y = 106.4) -->
+                <rect x="328" y="106.4" width="76" height="77.6" rx="7" fill="#00B4D8"/>
+                <text x="366" y="98" text-anchor="middle" font-size="12" font-weight="800" fill="#0086A8">$50,400</text>
+                <text x="366" y="201" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F223D">Azure Año 2+</text>
+                <text x="366" y="214" text-anchor="middle" font-size="9.5" fill="#64748B">(OPEX Anual)</text>
+
+                <!-- Savings badge -->
+                <rect x="296" y="34" width="136" height="28" rx="14" fill="#E6F7F5" stroke="#0D9488"/>
+                <text x="364" y="52" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0D9488">-$37,600 / año (-42.7%)</text>
+              </svg>
+            </div>
+
+            <div class="card chart-card">
+              <h3>Desglose OPEX Anual en Azure (50,400 USD)</h3>
+              <div>
+                <div class="opex-row">
+                  <div class="opex-row-top"><span>Blob Storage por niveles (100 TB)</span><span style="color:var(--cyan-text);">22,200 USD (44%)</span></div>
+                  <div class="bar-track"><div class="bar-fill" style="width:44%;background:var(--cyan);"></div></div>
+                </div>
+                <div class="opex-row">
+                  <div class="opex-row-top"><span>Cómputo escalable y BD gestionadas</span><span style="color:var(--blue-corp);">19,200 USD (38%)</span></div>
+                  <div class="bar-track"><div class="bar-fill" style="width:38.1%;background:var(--blue-corp);"></div></div>
+                </div>
+                <div class="opex-row">
+                  <div class="opex-row-top"><span>Transferencia de datos (Egreso red)</span><span style="color:var(--blue-bright);">5,400 USD (11%)</span></div>
+                  <div class="bar-track"><div class="bar-fill" style="width:10.7%;background:var(--blue-bright);"></div></div>
+                </div>
+                <div class="opex-row">
+                  <div class="opex-row-top"><span>Jira Service Management (15 agentes)</span><span style="color:var(--teal);">3,600 USD (7%)</span></div>
+                  <div class="bar-track"><div class="bar-fill" style="width:7.1%;background:var(--teal);"></div></div>
+                </div>
+              </div>
+              <div class="roi-formula">
+                Fórmula ROI: <strong>$66,000 / $37,600 = 1.75 años (21 meses)</strong><br>
+                Recuperación total de la inversión antes de culminar el segundo año operativo.
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>IMEXHS · Plataforma Médica AQUILA | Propuesta de Acción en Servicios en la Nube | UNAD</span>
+          <strong>7 / 8</strong>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 8: KPIs ==================== -->
+      <section class="slide" data-slide="8">
+        <div class="slide-top-accent"></div>
+        <div class="slide-header">
+          <div class="eyebrow">Fase 5 · Evaluación y Control de Impacto</div>
+          <h2 class="slide-title">Indicadores Clave de Mejora (KPIs)</h2>
+          <p class="slide-subtitle">Cuatro métricas cuantitativas para validar disponibilidad clínica, velocidad DICOM, ahorro y eficiencia de soporte.</p>
+          <div class="header-divider"></div>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2x2">
+            <article class="card kpi-card">
+              <div class="kpi-head">
+                <div class="kpi-pill">≥ 99.99%</div>
+                <div class="kpi-meta">
+                  <span class="badge badge-cyan">Medición Mensual</span>
+                  <h3>Disponibilidad de la Plataforma</h3>
+                </div>
+              </div>
+              <p class="kpi-desc">Porcentaje de tiempo en que AQUILA y los visores web de imágenes operan sin interrupciones no programadas para áreas críticas.</p>
+              <div class="kpi-formula">Fórmula: ((Tiempo Programado − Inactividad) / Tiempo Programado) × 100</div>
+            </article>
+
+            <article class="card kpi-card k2">
+              <div class="kpi-head">
+                <div class="kpi-pill">&lt; 3s / &lt; 8s</div>
+                <div class="kpi-meta">
+                  <span class="badge badge-cyan">Semanal / Mensual</span>
+                  <h3>Tiempo de Carga DICOM (Latencia)</h3>
+                </div>
+              </div>
+              <p class="kpi-desc">Tiempo desde la solicitud del radiólogo hasta la visualización diagnóstica completa: &lt; 3 s en rayos X y &lt; 8 s en tomografías (TAC).</p>
+              <div class="kpi-formula">Fórmula: Suma de tiempos de carga del periodo / Total de estudios visualizados</div>
+            </article>
+
+            <article class="card kpi-card k3">
+              <div class="kpi-head">
+                <div class="kpi-pill">&gt; 40%</div>
+                <div class="kpi-meta">
+                  <span class="badge badge-teal">Medición Trimestral</span>
+                  <h3>Reducción Costo de Almacenamiento</h3>
+                </div>
+              </div>
+              <p class="kpi-desc">Disminución porcentual del costo unitario por Terabyte al migrar estudios históricos al nivel Archive frente a cabinas locales.</p>
+              <div class="kpi-formula">Fórmula: ((Costo/TB Anterior − Costo/TB Nube) / Costo/TB Anterior) × 100</div>
+            </article>
+
+            <article class="card kpi-card k4">
+              <div class="kpi-head">
+                <div class="kpi-pill">≥ 75%</div>
+                <div class="kpi-meta">
+                  <span class="badge badge-cyan">Medición Mensual</span>
+                  <h3>Resolución en Primer Contacto (FCR)</h3>
+                </div>
+              </div>
+              <p class="kpi-desc">Proporción de incidentes técnicos resueltos de forma definitiva en Nivel 1 a través de Jira Service Management bajo prácticas ITIL.</p>
+              <div class="kpi-formula">Fórmula: (Incidentes resueltos Nivel 1 / Total incidentes reportados Nivel 1) × 100</div>
+            </article>
+          </div>
+          <div class="banner-navy">
+            CONCLUSIÓN EJECUTIVA: <span>●</span> Transformación digital segura (HIPAA / ISO 27001), escalable y con ROI en 21 meses para IMEXHS.
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>IMEXHS · Plataforma Médica AQUILA | Propuesta de Acción en Servicios en la Nube | UNAD</span>
+          <strong>8 / 8</strong>
+        </footer>
+      </section>
+
+    </div>
+  </main>
+
+  <nav class="dots-bar" id="dotsBar" aria-label="Navegación de diapositivas"></nav>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const counter = document.getElementById('slideCounter');
+    const progressFill = document.getElementById('progressFill');
+    const dotsBar = document.getElementById('dotsBar');
+    let current = 0;
+
+    // Build dots
+    slides.forEach((_, i) => {
+      const dot = document.createElement('button');
+      dot.className = 'dot' + (i === 0 ? ' active' : '');
+      dot.setAttribute('aria-label', `Ir a diapositiva ${i + 1}`);
+      dot.addEventListener('click', () => goTo(i));
+      dotsBar.appendChild(dot);
+    });
+    const dots = Array.from(dotsBar.querySelectorAll('.dot'));
+
+    function goTo(index) {
+      if (index < 0 || index >= slides.length) return;
+      slides[current].classList.remove('active');
+      dots[current].classList.remove('active');
+      current = index;
+      slides[current].classList.add('active');
+      dots[current].classList.add('active');
+      counter.textContent = `${current + 1} / ${slides.length}`;
+      progressFill.style.width = `${((current + 1) / slides.length) * 100}%`;
+    }
+
+    document.getElementById('btnPrev').addEventListener('click', () => goTo(current - 1));
+    document.getElementById('btnNext').addEventListener('click', () => goTo(current + 1));
+
+    const btnOverview = document.getElementById('btnOverview');
+    btnOverview.addEventListener('click', () => {
+      document.body.classList.toggle('overview-mode');
+      btnOverview.textContent = document.body.classList.contains('overview-mode') ? 'Modo Presentación' : 'Vista General';
+    });
+
+    slides.forEach((s, idx) => {
+      s.addEventListener('click', () => {
+        if (document.body.classList.contains('overview-mode')) {
+          document.body.classList.remove('overview-mode');
+          btnOverview.textContent = 'Vista General';
+          goTo(idx);
+        }
+      });
+    });
+
+    document.getElementById('btnPrint').addEventListener('click', () => window.print());
+
+    document.getElementById('btnFull').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (document.body.classList.contains('overview-mode')) {
+        if (e.key === 'Escape' || e.key.toLowerCase() === 'g') btnOverview.click();
+        return;
+      }
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); goTo(current + 1); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goTo(current - 1); }
+      else if (e.key === 'Home') goTo(0);
+      else if (e.key === 'End') goTo(slides.length - 1);
+      else if (e.key.toLowerCase() === 'g') btnOverview.click();
+      else if (e.key.toLowerCase() === 'f') document.getElementById('btnFull').click();
+    });
+  </script>
+</body>
+</html>
